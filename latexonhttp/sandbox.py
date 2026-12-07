@@ -6,6 +6,7 @@ import shutil
 
 WORKSPACE_MOUNT = "/work"
 SANDBOX_PATH = "/usr/local/bin:/usr/bin:/bin"
+LUAOTFLOAD_CACHE_TEMPLATE = "/var/cache/latex-on-http/texmf-var"
 DEFAULT_READ_ONLY_PATHS = (
     "/usr",
     "/lib",
@@ -194,13 +195,21 @@ def _add_read_only_paths(arguments):
 
 
 def prepare_workspace(directory):
-    """Create job-local directories used by runtime caches."""
+    """Create job-local runtime directories and seed the LuaTeX cache."""
     os.makedirs(os.path.join(directory, ".home"), mode=0o700, exist_ok=True)
     for cache_directory in ("texmf", "texmf-var", "texmf-config"):
         os.makedirs(
             os.path.join(directory, ".texlive", cache_directory),
             mode=0o700,
             exist_ok=True,
+        )
+
+    template_cache = os.path.join(LUAOTFLOAD_CACHE_TEMPLATE, "luatex-cache")
+    if os.path.isdir(template_cache):
+        shutil.copytree(
+            template_cache,
+            os.path.join(directory, ".texlive", "texmf-var", "luatex-cache"),
+            dirs_exist_ok=True,
         )
 
 

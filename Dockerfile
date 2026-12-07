@@ -31,6 +31,13 @@ LABEL maintainer="Yoan Tournade <yoan@ytotech.com>"
 ENV LC_ALL="C.UTF-8"
 ENV LANG="C.UTF-8"
 
+# Scan the installed fonts once per image build. Sandboxed jobs copy this
+# template into their private TEXMFVAR instead of regenerating the database.
+RUN mkdir -p /var/cache/latex-on-http/texmf-var \
+    && TEXMFCACHE=/var/cache/latex-on-http/texmf-var \
+       TEXMFVAR=/var/cache/latex-on-http/texmf-var \
+       luaotfload-tool --update
+
 # Create app directory.
 RUN mkdir -p /app/latex-on-http
 WORKDIR /app/latex-on-http/

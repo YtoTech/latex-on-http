@@ -78,6 +78,48 @@ def test_rootless_override_is_limited_to_latex_container():
     assert "cap_add" in override
 
 
+def test_prepare_workspace_seeds_independent_luaotfload_caches(tmp_path, monkeypatch):
+    template = tmp_path / "template"
+    names = template / "luatex-cache" / "generic" / "names"
+    names.mkdir(parents=True)
+    (names / "luaotfload-names.lua.gz").write_bytes(b"database")
+    (names / "luaotfload-names.luc").write_bytes(b"bytecode")
+    monkeypatch.setattr(sandbox, "LUAOTFLOAD_CACHE_TEMPLATE", str(template))
+
+    workspaces = [tmp_path / "first", tmp_path / "second"]
+    for workspace in workspaces:
+        workspace.mkdir()
+        sandbox.prepare_workspace(workspace)
+
+    relative_names = Path(".texlive/texmf-var/luatex-cache/generic/names")
+    for workspace in workspaces:
+        assert (workspace / relative_names / "luaotfload-names.lua.gz").is_file()
+        assert (workspace / relative_names / "luaotfload-names.luc").is_file()
+
+    (workspaces[0] / relative_names / "luaotfload-names.luc").write_bytes(
+        b"job-local-change"
+    )
+    assert (names / "luaotfload-names.luc").read_bytes() == b"bytecode"
+    assert (
+        workspaces[1] / relative_names / "luaotfload-names.luc"
+    ).read_bytes() == b"bytecode"
+
+
+def test_prepare_workspace_without_cache_template_keeps_cold_start(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(sandbox, "LUAOTFLOAD_CACHE_TEMPLATE", str(tmp_path / "missing"))
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+
+    sandbox.prepare_workspace(workspace)
+
+    assert (workspace / ".home").is_dir()
+    for cache_directory in ("texmf", "texmf-var", "texmf-config"):
+        assert (workspace / ".texlive" / cache_directory).is_dir()
+    assert not (workspace / ".texlive/texmf-var/luatex-cache").exists()
+
+
 def test_sandbox_mounts_only_current_workspace_and_allowlisted_binaries(
     tmp_path, monkeypatch
 ):

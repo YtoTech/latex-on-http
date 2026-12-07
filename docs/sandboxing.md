@@ -9,6 +9,12 @@ Compilations use Bubblewrap by default. The complete Latexmk process tree runs w
 * dropped capabilities and a scrubbed environment;
 * process-group termination on compilation timeout.
 
+## LuaTeX font-name cache
+
+The Docker image builds the LuaOTFload font-name database once, under `/var/cache/latex-on-http/texmf-var`. Before each sandboxed compilation, the server copies its `luatex-cache` into the job-local `TEXMFVAR`. This avoids rescanning all installed fonts for every build while keeping cache updates private to the job. The image-owned template is not mounted into the sandbox, and no writable cache is shared between concurrent or successive jobs.
+
+Rebuild the image after changing the installed fonts or TeX Live distribution so the template stays in sync. If the template is absent, compilation retains the previous behavior and LuaOTFload generates a job-local database on demand.
+
 ## Shell escape and `minted`
 
 `minted` needs `options.compiler.shell_escape=true`. This exposes the curated shell, Python and Pygments entry points and enables TeX shell escape.

@@ -2,6 +2,7 @@
 
 ## 2026-12-07-2
 
+* Prebuild the LuaOTFload font-name database in the Docker image and copy it into each sandbox job's private `TEXMFVAR`. Fresh LuaTeX builds no longer rescan every installed font, while concurrent and successive untrusted jobs still cannot modify one another's cache or the image-owned template.
 * Give authenticated admin compilations their own timeout: `/builds/sync` requests with valid `ADMIN_BASIC_AUTH_USERNAME` / `ADMIN_BASIC_AUTH_PASSWORD` credentials now use `ADMIN_COMPILE_TIMEOUT` (600 s by default) instead of `DEFAULT_COMPILE_TIMEOUT`, and setting it to `0` disables the compilation timeout for those requests. Missing or invalid credentials retain the normal public endpoint behavior and default timeout; no new API parameter is exposed. The timeout is passed through `latexToPdf` to the compiler process, passed through the base Compose file, and documented in `.env.example`, the API reference and the operational guides.
 
 ## 2026-12-07-1
