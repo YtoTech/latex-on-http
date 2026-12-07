@@ -1856,6 +1856,15 @@ export default {
         },
         { label: "ClojureScript", language: "clojure", code: cljsGetSample("/caches/resources") },
       ],
+      errors: [
+        {
+          code: "UNAUTHORIZED",
+          http: "401",
+          description:
+            "Cache basic auth is enabled and the request has missing or invalid "
+            + "credentials. The response includes a <code>WWW-Authenticate: Basic</code> challenge.",
+        },
+      ],
     },
     cachesReset: {
       id: "caches-reset",
@@ -1897,6 +1906,15 @@ export default {
             + "});",
         },
         { label: "ClojureScript", language: "clojure", code: cljsDeleteSample("/caches/resources") },
+      ],
+      errors: [
+        {
+          code: "UNAUTHORIZED",
+          http: "401",
+          description:
+            "Cache basic auth is enabled and the request has missing or invalid "
+            + "credentials. The response includes a <code>WWW-Authenticate: Basic</code> challenge.",
+        },
       ],
     },
     cachesCheck: {

@@ -1,5 +1,14 @@
 # Agent Instructions
 
+Key Ideas:
+ - Avoid over-engineering: Choose the simplest solution that solves the current problem without adding unneeded abstractions or "just in case" features.
+ - Improve maintainability: Simple code, workflows, or designs are easier to read, test, debug, and update.
+ - Focus on essentials: Remove clutter, extra steps, or overly clever logic that makes things harder for others (or your future self) to follow.
+
+ ## But don't be lazy
+
+Keep doing verification and tests needed.
+
 ## Local environment file
 
 - Do **not** delete, remove, overwrite, or commit/push the `.env` file in the project root.

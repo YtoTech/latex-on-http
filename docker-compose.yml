@@ -13,6 +13,10 @@ services:
     environment:
       SENTRY_DSN: ${SENTRY_DSN:-}
       CACHE_HOST: cache
+      # Optional basic auth for GET/DELETE /caches/resources; both variables
+      # must be non-empty to enable it (empty keeps the endpoints public).
+      ADMIN_BASIC_AUTH_USERNAME: ${ADMIN_BASIC_AUTH_USERNAME:-}
+      ADMIN_BASIC_AUTH_PASSWORD: ${ADMIN_BASIC_AUTH_PASSWORD:-}
       # Quota store; empty disables the quota (see docs/rate-limiting-and-quotas.md).
       VALKEY_HOST: ${VALKEY_HOST:-valkey}
       KEEP_WORKSPACE_DIR: 1

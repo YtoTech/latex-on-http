@@ -19,6 +19,13 @@ active: "/api/caches/"
   the cache — eg. to avoid re-uploading resources that the server already has.
 </p>
 
+{{ macros.callout("note", "<p>Cache metadata and reset support optional HTTP Basic authentication.
+Set both <code>ADMIN_BASIC_AUTH_USERNAME</code> and <code>ADMIN_BASIC_AUTH_PASSWORD</code>
+to enable it; authentication is disabled when either variable is empty. Protected requests
+without valid credentials receive <code>401 UNAUTHORIZED</code> and a
+<code>WWW-Authenticate: Basic</code> challenge. The <code>check_cached</code> endpoint remains
+public. Basic auth credentials are sent with every request, so always use HTTPS.</p>") }}
+
 {{ macros.callout("note", "<p>Input-cache storage is opt-in: set <code>cacheable: true</code>
 on a compilation resource entry to allow the server to store its fetched content. Resources
 are not stored by default. This only controls cache writes; it does not purge an existing
@@ -33,6 +40,11 @@ entry or prevent reading cached content with the <code>cache</code> source field
 <p>{{ cachesList.responseDescription | safe }}</p>
 
 {{ macros.codeTabs(cachesList.samples) }}
+
+{% if cachesList.errors %}
+<h3>Errors</h3>
+{{ macros.errorTable(cachesList.errors) }}
+{% endif %}
 
 <h2 id="check-cached">{{ cachesCheck.title }}</h2>
 
@@ -67,3 +79,8 @@ already cached, then send a compilation referencing cached resources with the
 <p>{{ cachesReset.responseDescription | safe }}</p>
 
 {{ macros.codeTabs(cachesReset.samples) }}
+
+{% if cachesReset.errors %}
+<h3>Errors</h3>
+{{ macros.errorTable(cachesReset.errors) }}
+{% endif %}

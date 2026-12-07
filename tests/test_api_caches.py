@@ -7,18 +7,41 @@ Test the LaTeX-On-HTTP file fetchers.
 :license: AGPL, see LICENSE for more details.
 """
 
+import os
+
 import pytest
 import requests
+
+
+def cache_admin_auth():
+    username = os.getenv("ADMIN_BASIC_AUTH_USERNAME")
+    password = os.getenv("ADMIN_BASIC_AUTH_PASSWORD")
+    if username and password:
+        return (username, password)
+    return None
+
+
+def test_cache_admin_endpoints_require_configured_basic_auth(latex_on_http_api_url):
+    if cache_admin_auth() is None:
+        pytest.skip("Cache basic auth is not configured on the tested instance")
+
+    for method in ("GET", "DELETE"):
+        response = requests.request(method, latex_on_http_api_url + "/caches/resources")
+        assert response.status_code == 401
+        assert response.json()["error"] == "UNAUTHORIZED"
+        assert response.headers["WWW-Authenticate"].startswith("Basic ")
 
 
 def test_resource_flush_and_get_cached_files_empty(latex_on_http_api_url):
     # Flush.
     r = requests.delete(
         latex_on_http_api_url + "/caches/resources",
+        auth=cache_admin_auth(),
     )
     assert r.status_code == 204
     r = requests.get(
         latex_on_http_api_url + "/caches/resources",
+        auth=cache_admin_auth(),
     )
     assert r.status_code == 200
     response_payload = r.json()
@@ -48,6 +71,7 @@ def test_resource_cache_file(latex_on_http_api_url):
     # Then we can check the cache.
     r = requests.get(
         latex_on_http_api_url + "/caches/resources",
+        auth=cache_admin_auth(),
     )
     assert r.status_code == 200
     response_payload = r.json()

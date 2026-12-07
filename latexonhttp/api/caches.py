@@ -9,6 +9,7 @@ and to allow smart-client optimization (server-cache use).
 """
 
 import logging
+import os
 
 from flask import Blueprint, request
 
@@ -17,10 +18,20 @@ from latexonhttp.caching.resources import (
     get_cache_metadata_snapshot,
     reset_cache,
 )
+from latexonhttp.utils.auth import require_basic_auth
 
 logger = logging.getLogger(__name__)
 
 caches_app = Blueprint("caches", __name__)
+
+if bool(os.getenv("ADMIN_BASIC_AUTH_USERNAME")) != bool(
+    os.getenv("ADMIN_BASIC_AUTH_PASSWORD")
+):
+    logger.warning(
+        "Cache basic auth is disabled: both ADMIN_BASIC_AUTH_USERNAME "
+        "and ADMIN_BASIC_AUTH_PASSWORD must be set."
+    )
+
 
 # TODO Name the cache?
 #    /caches/<cache name>/resources
@@ -30,6 +41,7 @@ caches_app = Blueprint("caches", __name__)
 
 
 @caches_app.route("/resources", methods=["GET"])
+@require_basic_auth
 def resources_metadata():
     is_ok, cache_response = get_cache_metadata_snapshot()
     if not is_ok:
@@ -38,6 +50,7 @@ def resources_metadata():
 
 
 @caches_app.route("/resources", methods=["DELETE"])
+@require_basic_auth
 def resources_reset_cache():
     is_ok, cache_response = reset_cache()
     if not is_ok:

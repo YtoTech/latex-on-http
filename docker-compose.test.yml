@@ -11,6 +11,10 @@ services:
     environment:
       DATABASE_URL: postgres://latexonhttp:latexdev@postgres_db:5432/latexonhttp
       CACHE_HOST: cache
+      # Exercise the protected cache administration endpoints in integration
+      # tests; tests/test_api_caches.py reads the same variables.
+      ADMIN_BASIC_AUTH_USERNAME: cache-admin
+      ADMIN_BASIC_AUTH_PASSWORD: cache-test-password
       LATEX_ON_HTTP_API_URL: http://latex:8080
       # Bubblewrap executable fails the suite instead of being skipped
       # If Bubblewrap cannot create namespaces, fix the host/container policy before accepting untrusted compilations.
