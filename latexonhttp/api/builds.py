@@ -109,21 +109,10 @@ input_spec_schema = {
         "required": True,
         "schema": {
             "type": "dict",
-            # For now, we just check the keys.
-            "keysrules": {
-                "type": "string",
-                "allowed": [
-                    "url",
-                    "file",
-                    "git",
-                    "tar",
-                    "cache",
-                    "cacheable",
-                    "content",
-                    "main",
-                    "path",
-                ],
-            },
+            # Resource entries are open to extension properties. Known fields
+            # keep their source/prefetch/fetch checks below; unknown fields do
+            # not participate in normalization or source selection.
+            "allow_unknown": True,
         },
     },
     "options": {

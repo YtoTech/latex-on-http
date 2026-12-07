@@ -217,6 +217,28 @@ def test_cacheable_controls_input_cache_forwarding(
     assert len(forwarded) == expected_forward_count
 
 
+def test_resource_entries_allow_unknown_extension_properties(recorder):
+    extension_metadata = {"client_reference": 42, "tags": ["private"]}
+    response = build_client().post(
+        "/builds/sync",
+        json={
+            "resources": [
+                {
+                    "file": base64.b64encode(b"private TeX").decode("ascii"),
+                    "cacheable": False,
+                    "x-client": extension_metadata,
+                    "future_source": "not a known resource source",
+                }
+            ]
+        },
+    )
+
+    assert response.status_code == 201
+    logged_resource = recorder.created[0]["cleaned_payload"]["resources"][0]
+    assert logged_resource["x-client"] == extension_metadata
+    assert logged_resource["future_source"] == "not a known resource source"
+
+
 def test_sandbox_failure_closes_compilation_phase(recorder, monkeypatch):
     def fail_compilation(*_args):
         raise SandboxUnavailable("sandbox unavailable")
