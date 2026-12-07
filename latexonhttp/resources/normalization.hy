@@ -38,6 +38,8 @@
         "build_path" (normalized-resource-build-path resource is-main-document)
         "output_path" (normalized-resource-output-path resource is-main-document)
         "body_source" (get-body-source resource resource-type)
+        ; Whether the fetched content may be stored in the input cache.
+        "cacheable" (normalized-resource-cacheable resource)
     })
 
 (defn get-resource-type [resource]
@@ -97,6 +99,13 @@
     (if is-main-document
         (normalized-resource-output-pathname (get-default resource "path" "output.pdf"))
         None))
+
+(defn normalized-resource-cacheable [resource]
+    (setv cacheable (get-default resource "cacheable" False))
+    ; Match the boolean/string coercion used for the other API options.
+    (if (isinstance cacheable str)
+        (in (.lower cacheable) ["true" "1" "t"])
+        (bool cacheable)))
 
 (defn sort-resources [resources]
     (fun-sort

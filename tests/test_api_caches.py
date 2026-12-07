@@ -39,6 +39,7 @@ def test_resource_cache_file(latex_on_http_api_url):
                 {
                     "url": "https://www.ytotech.com/images/ytotech_logo.png",
                     "path": "logo.png",
+                    "cacheable": True,
                 },
             ],
         },

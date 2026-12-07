@@ -13,11 +13,16 @@ active: "/api/caches/"
 <h1>Caches</h1>
 
 <p class="page-lead">
-  LaTeX-on-HTTP caches fetched resources: when a compilation uses a file that
-  was already fetched before (identified by the SHA-256 hash of its content),
+  LaTeX-on-HTTP can cache fetched resources when they opt in: when a compilation
+  uses a file that was already fetched before (identified by the SHA-256 hash of its content),
   the download is skipped. These endpoints let smart clients inspect and query
   the cache — eg. to avoid re-uploading resources that the server already has.
 </p>
+
+{{ macros.callout("note", "<p>Input-cache storage is opt-in: set <code>cacheable: true</code>
+on a compilation resource entry to allow the server to store its fetched content. Resources
+are not stored by default. This only controls cache writes; it does not purge an existing
+entry or prevent reading cached content with the <code>cache</code> source field.</p>") }}
 
 <h2 id="cache-metadata">{{ cachesList.title }}</h2>
 

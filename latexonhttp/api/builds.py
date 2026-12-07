@@ -118,6 +118,7 @@ input_spec_schema = {
                     "git",
                     "tar",
                     "cache",
+                    "cacheable",
                     "content",
                     "main",
                     "path",
@@ -584,7 +585,10 @@ def compiler_latex():
             error = persist_resource_to_workspace(workspace_id, resource, data)
             if error:
                 return error
-            # Input cache forwarding.
+            # Input cache forwarding, only when this resource explicitly
+            # opted into server-side cache writes.
+            if not resource.get("cacheable", False):
+                return None
             is_ok, cache_response = forward_resource_to_cache(resource, data)
             if not is_ok or cache_response:
                 return cache_response

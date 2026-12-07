@@ -1,3 +1,4 @@
+import base64
 import io
 import json
 
@@ -178,6 +179,42 @@ def test_cache_hits_are_counted_separately(recorder, monkeypatch):
     assert fetch_metadata["fetched_resources_count"] == 1
     assert fetch_metadata["fetched_resources_cache_hits"] == 1
     assert fetch_metadata["fetched_resources_cache_hits_size"] == len(b"cached data")
+
+
+@pytest.mark.parametrize(
+    ("cache_control", "expected_forward_count"),
+    [
+        ({}, 0),
+        ({"cacheable": True}, 1),
+        ({"cacheable": "true"}, 1),
+        ({"cacheable": False}, 0),
+        ({"cacheable": "false"}, 0),
+    ],
+)
+def test_cacheable_controls_input_cache_forwarding(
+    recorder, monkeypatch, cache_control, expected_forward_count
+):
+    forwarded = []
+
+    def forward_resource(resource, data):
+        forwarded.append((resource, data))
+        return True, None
+
+    monkeypatch.setattr(builds, "forward_resource_to_cache", forward_resource)
+    response = build_client().post(
+        "/builds/sync",
+        json={
+            "resources": [
+                {
+                    "file": base64.b64encode(b"private TeX").decode("ascii"),
+                    **cache_control,
+                }
+            ]
+        },
+    )
+
+    assert response.status_code == 201
+    assert len(forwarded) == expected_forward_count
 
 
 def test_sandbox_failure_closes_compilation_phase(recorder, monkeypatch):

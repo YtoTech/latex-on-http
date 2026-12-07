@@ -189,6 +189,8 @@
     ; Naive FIFO cache:
     ; TODO Uses resources stats to cache the most used resources.
     (if (and
+      ; - Check that the resource allows input-cache writes;
+      (get-default resource "cacheable" False)
       ; - Check for a caching size threshold;
       (>= (get resource "data_spec" "size") MIN-FILE-SIZE-CACHE-THRESHOLD)
       ; - Check that not more than half the max cache size;

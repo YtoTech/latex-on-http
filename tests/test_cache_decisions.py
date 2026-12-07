@@ -10,11 +10,47 @@ Check cache eviction decisions.
 from latexonhttp.caching.resources import (
     free_space_from_first_rec,
     free_space_from_old_entries,
+    process_resource_caching_decision,
 )
 
 
 def cached_resource(name, size, added_at):
     return {"hash": name, "size": size, "added_at": added_at}
+
+
+def cache_candidate(**extra):
+    return {
+        "data_spec": {"hash": "sha256:candidate", "size": 4000},
+        **extra,
+    }
+
+
+def cache_metadata():
+    return {"cached_resources": {}, "total_size": 0}
+
+
+def test_resource_is_not_added_to_the_input_cache_by_default():
+    actions = process_resource_caching_decision(
+        cache_metadata(), cache_candidate(), b"private data"
+    )
+
+    assert actions == []
+
+
+def test_explicitly_cacheable_resource_is_added_to_the_input_cache():
+    actions = process_resource_caching_decision(
+        cache_metadata(), cache_candidate(cacheable=True), b"cached data"
+    )
+
+    assert [action["name"] for action in actions] == ["add_resource"]
+
+
+def test_uncacheable_resource_is_not_added_to_the_input_cache():
+    actions = process_resource_caching_decision(
+        cache_metadata(), cache_candidate(cacheable=False), b"private data"
+    )
+
+    assert actions == []
 
 
 def test_cache_eviction_removes_first_entry_when_space_is_needed():

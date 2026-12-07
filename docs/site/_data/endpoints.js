@@ -129,6 +129,17 @@ const RESOURCE_FIELDS = [
       + "(<a href='../caches/'>caches API</a>).",
   },
   {
+    name: "cacheable",
+    type: "boolean",
+    default: "false",
+    description:
+      "Whether the server may store this resource in its input cache. Set to "
+      + "<code>true</code> to opt in; fetched resources are not stored by default. "
+      + "This only controls cache writes: already-cached content can still be read "
+      + "with the <code>cache</code> source field. When enabled, the usual cache "
+      + "size threshold and eviction rules still apply.",
+  },
+  {
     name: "multipart",
     type: "string",
     description:
