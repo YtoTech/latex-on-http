@@ -10,7 +10,7 @@ LaTeX-On-HTTP miscellaneous utils.
 import logging.config
 import os
 
-CURRENT_API_VERSION = "2026-11-19-3"
+CURRENT_API_VERSION = "2026-12-07-1"
 
 
 def configure_logging():
