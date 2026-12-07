@@ -44,7 +44,7 @@ def test_sandbox_unavailable_returns_503_and_preserves_shell_escape_option(monke
     received_options = []
     reported = []
 
-    def fail_compilation(_compiler, _directory, _main, _workspace, options):
+    def fail_compilation(_compiler, _directory, _main, _workspace, options, **_kwargs):
         received_options.append(options)
         raise SandboxUnavailable("bwrap: Operation not permitted")
 

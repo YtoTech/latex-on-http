@@ -17,6 +17,9 @@ services:
       # must be non-empty to enable it (empty keeps the endpoints public).
       ADMIN_BASIC_AUTH_USERNAME: ${ADMIN_BASIC_AUTH_USERNAME:-}
       ADMIN_BASIC_AUTH_PASSWORD: ${ADMIN_BASIC_AUTH_PASSWORD:-}
+      # Compilation timeout for valid admin basic auth; empty keeps the code
+      # default (600 s). 0 disables the compilation timeout for admins.
+      ADMIN_COMPILE_TIMEOUT: ${ADMIN_COMPILE_TIMEOUT:-}
       # Quota store; empty disables the quota (see docs/rate-limiting-and-quotas.md).
       VALKEY_HOST: ${VALKEY_HOST:-valkey}
       KEEP_WORKSPACE_DIR: 1

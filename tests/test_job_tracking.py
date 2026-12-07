@@ -43,7 +43,7 @@ def recorder(monkeypatch, tmp_path):
     recorded_jobs = JobRecorder()
     monkeypatch.setattr(builds, "create_job", recorded_jobs.create)
     monkeypatch.setattr(builds, "update_job", recorded_jobs.update)
-    monkeypatch.setattr(builds, "latexToPdf", lambda *args: SUCCESS_OUTPUT)
+    monkeypatch.setattr(builds, "latexToPdf", lambda *args, **kwargs: SUCCESS_OUTPUT)
     monkeypatch.setattr(
         builds, "forward_resource_to_cache", lambda _resource, _data: (True, None)
     )
@@ -240,7 +240,7 @@ def test_resource_entries_allow_unknown_extension_properties(recorder):
 
 
 def test_sandbox_failure_closes_compilation_phase(recorder, monkeypatch):
-    def fail_compilation(*_args):
+    def fail_compilation(*_args, **_kwargs):
         raise SandboxUnavailable("sandbox unavailable")
 
     monkeypatch.setattr(builds, "latexToPdf", fail_compilation)
@@ -270,7 +270,7 @@ def test_compilation_failure_is_terminal(
         "logs": "LaTeX error",
         "is_timeout": is_timeout,
     }
-    monkeypatch.setattr(builds, "latexToPdf", lambda *_args: output)
+    monkeypatch.setattr(builds, "latexToPdf", lambda *_args, **_kwargs: output)
 
     response = post_json(build_client())
 
@@ -281,7 +281,7 @@ def test_compilation_failure_is_terminal(
 
 
 def test_unexpected_compilation_exception_is_tracked(recorder, monkeypatch):
-    def fail_compilation(*_args):
+    def fail_compilation(*_args, **_kwargs):
         raise RuntimeError("unexpected compiler failure")
 
     monkeypatch.setattr(builds, "latexToPdf", fail_compilation)
@@ -300,7 +300,7 @@ def test_initial_insert_failure_prevents_compilation(recorder, monkeypatch):
     def fail_insert(_metadata):
         raise RuntimeError("database unavailable")
 
-    def compile_document(*_args):
+    def compile_document(*_args, **_kwargs):
         nonlocal compilation_called
         compilation_called = True
         return SUCCESS_OUTPUT
@@ -424,7 +424,7 @@ def test_compilation_error_counts_the_error_body_as_outgoing(recorder, monkeypat
         "logs": "LaTeX error\n" * 100,
         "is_timeout": False,
     }
-    monkeypatch.setattr(builds, "latexToPdf", lambda *_args: output)
+    monkeypatch.setattr(builds, "latexToPdf", lambda *_args, **_kwargs: output)
 
     response = post_json(build_client())
 

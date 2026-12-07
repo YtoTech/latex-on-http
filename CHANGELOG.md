@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-07-2
+
+* Give authenticated admin compilations their own timeout: `/builds/sync` requests with valid `ADMIN_BASIC_AUTH_USERNAME` / `ADMIN_BASIC_AUTH_PASSWORD` credentials now use `ADMIN_COMPILE_TIMEOUT` (600 s by default) instead of `DEFAULT_COMPILE_TIMEOUT`, and setting it to `0` disables the compilation timeout for those requests. Missing or invalid credentials retain the normal public endpoint behavior and default timeout; no new API parameter is exposed. The timeout is passed through `latexToPdf` to the compiler process, passed through the base Compose file, and documented in `.env.example`, the API reference and the operational guides.
+
 ## 2026-12-07-1
 
 * Add optional HTTP Basic authentication to the cache administration endpoints `GET /caches/resources` and `DELETE /caches/resources`. Set both `ADMIN_BASIC_AUTH_USERNAME` and `ADMIN_BASIC_AUTH_PASSWORD` to enable it; when either variable is empty the endpoints retain their previous public behavior. Missing or invalid credentials return `401 UNAUTHORIZED` with a `WWW-Authenticate: Basic` challenge, while `POST /caches/resources/check_cached` remains public for smart clients. Both variables are passed through the base Compose file and documented in `.env.example` and the cache API reference.

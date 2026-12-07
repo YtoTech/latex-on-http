@@ -271,7 +271,9 @@ const BUILD_ERRORS = [
     http: "400",
     description:
       "The compilation exceeded the server timeout "
-      + "(<code>DEFAULT_COMPILE_TIMEOUT</code>, 100 s by default).",
+      + "(<code>DEFAULT_COMPILE_TIMEOUT</code>, 100 s by default, or "
+      + "<code>ADMIN_COMPILE_TIMEOUT</code> for requests with valid admin "
+      + "basic auth).",
   },
   {
     code: "SANDBOX_UNAVAILABLE",

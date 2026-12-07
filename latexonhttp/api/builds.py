@@ -25,7 +25,9 @@ from latexonhttp.caching.resources import (
     get_resource_from_cache,
 )
 from latexonhttp.compiler import (
+    ADMIN_COMPILE_TIMEOUT,
     AVAILABLE_LATEX_COMPILERS,
+    DEFAULT_COMPILE_TIMEOUT,
     latexToPdf,
 )
 from latexonhttp.db.jobs import create_job, update_job
@@ -54,6 +56,7 @@ from latexonhttp.sandbox_diagnostics import (
     sandbox_unavailable_issue,
 )
 from latexonhttp.usage import new_usage, usage_scores
+from latexonhttp.utils.auth import has_valid_admin_basic_auth
 from latexonhttp.workspaces.filesystem import (
     get_workspace_root_path,
     persist_resource_to_workspace,
@@ -616,12 +619,18 @@ def compiler_latex():
             ),
             started_compiling_at=datetime.now(UTC),
         )
+        compile_timeout = (
+            ADMIN_COMPILE_TIMEOUT
+            if has_valid_admin_basic_auth()
+            else DEFAULT_COMPILE_TIMEOUT
+        )
         latexToPdfOutput = latexToPdf(
             compilerName,
             get_workspace_root_path(workspace_id),
             main_resource,
             workspace_id,
             input_spec["options"],
+            timeout=compile_timeout,
         )
         g.compilation_job_stage = "compiled"
         _update_job_safely(

@@ -246,6 +246,26 @@ def test_latex_to_pdf_opts_into_shell_escape(tmp_path, monkeypatch):
     assert "-shell-escape" in (tmp_path / ".latexmkrc").read_text()
 
 
+@pytest.mark.parametrize("timeout", [42, None])
+def test_latex_to_pdf_forwards_compile_timeout(tmp_path, monkeypatch, timeout):
+    received_timeouts = []
+
+    def fake_run_command(directory, command, timeout=None, **kwargs):
+        received_timeouts.append(timeout)
+        return fake_command_result(command)
+
+    monkeypatch.setattr(compiler, "run_command", fake_run_command)
+    compiler.latexToPdf(
+        "pdflatex",
+        str(tmp_path),
+        {"build_path": "main.tex", "output_path": "main.pdf"},
+        "test-workspace",
+        timeout=timeout,
+    )
+
+    assert received_timeouts == [timeout]
+
+
 @pytest.mark.parametrize("compiler_name", ["platex", "uplatex"])
 def test_japanese_compilers_use_dvipdfmx(tmp_path, monkeypatch, compiler_name):
     commands = []

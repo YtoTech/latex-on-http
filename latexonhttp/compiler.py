@@ -34,8 +34,11 @@ from latexonhttp.utils.processes import (
 from latexonhttp.workspaces.filesystem import read_generated_file
 
 logger = logging.getLogger(__name__)
-# In seconds.
+# In seconds. A non-positive admin timeout disables the limit.
 DEFAULT_COMPILE_TIMEOUT = int(os.getenv("DEFAULT_COMPILE_TIMEOUT", 100))
+ADMIN_COMPILE_TIMEOUT = int(os.getenv("ADMIN_COMPILE_TIMEOUT") or 600)
+if ADMIN_COMPILE_TIMEOUT <= 0:
+    ADMIN_COMPILE_TIMEOUT = None
 
 # TODO Let users access tex, latex, dvilualatex, ptex and uptexfor DVI output.
 # https://tex.stackexchange.com/a/397312/122145
@@ -146,7 +149,14 @@ MAX_PDF_SIZE = int(os.getenv("MAX_PDF_SIZE", 100 * 1024 * 1024))
 MAX_LOG_FILE_SIZE = int(os.getenv("MAX_LOG_FILE_SIZE", 10 * 1024 * 1024))
 
 
-def latexToPdf(compilerName, directory, main_resource, workspace_id, options={}):
+def latexToPdf(
+    compilerName,
+    directory,
+    main_resource,
+    workspace_id,
+    options={},
+    timeout=DEFAULT_COMPILE_TIMEOUT,
+):
     if compilerName not in AVAILABLE_LATEX_COMPILERS:
         raise ValueError("Invalid compiler")
     # TODO Choose appropriate options following the compiler.
@@ -156,7 +166,12 @@ def latexToPdf(compilerName, directory, main_resource, workspace_id, options={})
     output_path = os.path.join(
         directory, main_resource["build_path"].replace(".tex", ".pdf")
     )
-    logger.info("Compiling %s from %s", main_resource["build_path"], directory)
+    logger.info(
+        "Compiling %s from %s (timeout: %s)",
+        main_resource["build_path"],
+        directory,
+        f"{timeout} s" if timeout is not None else "unlimited",
+    )
     force_latexmk = glom.glom(options, "compiler.force", default=True)
     shell_escape = glom.glom(options, "compiler.shell_escape", default=False)
     if compilerName in ["context"]:
@@ -210,7 +225,11 @@ def latexToPdf(compilerName, directory, main_resource, workspace_id, options={})
         command += [main_resource["build_path"]]
     logger.debug(command)
     mainCmdOutput = run_command(
-        directory, command, shell_escape=shell_escape, compiler_name=compilerName
+        directory,
+        command,
+        timeout=timeout,
+        shell_escape=shell_escape,
+        compiler_name=compilerName,
     )
     commandOutputs = [mainCmdOutput]
     # Return both generated PDF and compile logs.

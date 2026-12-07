@@ -120,6 +120,8 @@ server {
 
 (`proxy_set_header X-Forwarded-Proto` is the piece Caddy does by default — keep it, the app uses it to build absolute documentation URLs.)
 
+If admin basic auth is used for longer compilations, make the proxy read timeout accommodate `ADMIN_COMPILE_TIMEOUT` as well as resource fetching (for nginx, set `proxy_read_timeout`). With `ADMIN_COMPILE_TIMEOUT=0` the app imposes no compilation limit, but proxy and client timeouts still apply. Longer admin builds also hold a Gunicorn request slot for longer.
+
 ### Rebuilding the site
 
 The proxy serves whatever is on disk at `docs/_build/`, so after content changes run `make build-docs` (or the `docker run … cp -r` above) and reload the proxy (`sudo systemctl reload caddy`). No app redeploy is needed.

@@ -169,9 +169,11 @@ if ($response !== false && str_contains($statusLine, "201")) {
 
 - **Timeouts.** The server kills compilations after a timeout
   (`DEFAULT_COMPILE_TIMEOUT`, 100 s by default) and answers
-  `COMPILATION_TIMEOUT`. Set your HTTP client timeout above it (2 minutes is a
-  reasonable default), and account for the time spent fetching remote
-  resources.
+  `COMPILATION_TIMEOUT`. Requests with valid admin basic auth instead use
+  `ADMIN_COMPILE_TIMEOUT` (600 s by default; `0` disables the limit), while
+  missing or invalid credentials keep the default timeout. Set your HTTP client
+  timeout above the applicable limit (2 minutes is a reasonable default for
+  regular requests), and account for the time spent fetching remote resources.
 - **Job tracking.** Every builds response carries an `X-Job-ID` header
   identifying the compilation job server-side — useful to correlate your
   application logs with the compilation service logs.
