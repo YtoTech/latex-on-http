@@ -95,11 +95,11 @@ DEFAULT_MAX_TOTAL_RESOURCE_SIZE = 500 * 1024 * 1024
 # 0 disables the limit. The URL fetcher streams its body and drops the
 # connection at this size, so an oversized remote file is never held in
 # memory in full.
-MAX_RESOURCE_SIZE = int(os.getenv("MAX_RESOURCE_SIZE", DEFAULT_MAX_RESOURCE_SIZE))
+MAX_RESOURCE_SIZE = int(os.getenv("MAX_RESOURCE_SIZE") or DEFAULT_MAX_RESOURCE_SIZE)
 # In bytes. Maximum combined size of all the fetched resources of one build;
 # 0 disables the limit.
 MAX_TOTAL_RESOURCE_SIZE = int(
-    os.getenv("MAX_TOTAL_RESOURCE_SIZE", DEFAULT_MAX_TOTAL_RESOURCE_SIZE)
+    os.getenv("MAX_TOTAL_RESOURCE_SIZE") or DEFAULT_MAX_TOTAL_RESOURCE_SIZE
 )
 
 

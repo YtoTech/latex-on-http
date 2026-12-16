@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-16-1
+
+* Fix Docker Compose startup when the optional size-limit variables are unset: Compose passes `MAX_PDF_SIZE`, `MAX_LOG_FILE_SIZE`, `MAX_RESOURCE_SIZE` and `MAX_TOTAL_RESOURCE_SIZE` as empty strings, which previously made Gunicorn workers fail during import with `ValueError: invalid literal for int()`. Empty values now use the same code defaults as unset variables, so `docker compose up --build latex` starts without requiring a `.env` override. Explicit numeric values retain their behavior, including `0` to disable either fetched-resource size limit.
+
 ## 2026-12-07-2
 
 * Prebuild the LuaOTFload font-name database in the Docker image and copy it into each sandbox job's private `TEXMFVAR`. Fresh LuaTeX builds no longer rescan every installed font, while concurrent and successive untrusted jobs still cannot modify one another's cache or the image-owned template.

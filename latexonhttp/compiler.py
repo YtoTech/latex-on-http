@@ -145,8 +145,8 @@ def run_command(
     }
 
 
-MAX_PDF_SIZE = int(os.getenv("MAX_PDF_SIZE", 100 * 1024 * 1024))
-MAX_LOG_FILE_SIZE = int(os.getenv("MAX_LOG_FILE_SIZE", 10 * 1024 * 1024))
+MAX_PDF_SIZE = int(os.getenv("MAX_PDF_SIZE") or 100 * 1024 * 1024)
+MAX_LOG_FILE_SIZE = int(os.getenv("MAX_LOG_FILE_SIZE") or 10 * 1024 * 1024)
 
 
 def latexToPdf(
